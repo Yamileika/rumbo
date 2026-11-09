@@ -70,9 +70,62 @@ function validate(data) {
  if (!routes.length) throw new Error('No se encontró ninguna ruta válida (nombre y al menos dos puntos).');
  return routes;
 }
+// Punto de la ruta que está a d metros del inicio, siguiendo el recorrido.
+function pointAt(points, d) {
+ let walked = 0;
+ for (let i = 1; i < points.length; i++) {
+  const seg = distance(points[i - 1], points[i]);
+  if (walked + seg >= d) {
+   const t = seg ? Math.max(0, d - walked) / seg : 0, a = points[i - 1], b = points[i];
+   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  }
+  walked += seg;
+ }
+ return points[points.length - 1].slice();
+}
+// Tramo de la ruta entre dos distancias recorridas, para resaltarlo en el mapa.
+function slice(points, from, to) {
+ const out = [pointAt(points, from)];
+ let walked = 0;
+ for (let i = 1; i < points.length; i++) {
+  walked += distance(points[i - 1], points[i]);
+  if (walked > from && walked < to) out.push(points[i]);
+ }
+ out.push(pointAt(points, to));
+ return out;
+}
+const WALK = 80, RIDE = 300; // metros por minuto: caminando y en colectiva (unos 18 km/h con paradas)
+// Minutos aproximados de recorrido en colectiva para una distancia en metros.
+const rideMinutes = meters => Math.max(1, Math.round(meters / RIDE));
+// Minutos desde la salida hasta cada parada, siguiendo el recorrido.
+function stopTimes(route) {
+ return route.stops.map(s => ({name: s.name, point: s.point, minutes: Math.round(along(s.point, route.points) / RIDE)}));
+}
+// Aviso de bajada: qué tan lejos va la persona de su parada y si ya llegó.
+function approach(p, target, radius) {
+ const meters = distance(p, target);
+ return {meters, arrived: meters <= radius, near: meters <= radius * 3};
+}
+// ¿Cómo llego?: rutas directas que pasan cerca del origen y del destino, en el sentido del recorrido.
+function plan(from, to, routes, walkMax) {
+ const options = [];
+ for (const route of routes) {
+  if (route.points.length < 2) continue;
+  const walkStart = toRoute(from, route.points), walkEnd = toRoute(to, route.points);
+  if (walkStart > walkMax || walkEnd > walkMax) continue;
+  const board = along(from, route.points), alight = along(to, route.points), ride = alight - board;
+  if (ride <= 0) continue;
+  const nearest = at => route.stops.length ? route.stops.map(s => ({s, gap: Math.abs(along(s.point, route.points) - at)})).sort((a, b) => a.gap - b.gap)[0].s.name : '';
+  const walk = walkStart + walkEnd;
+  options.push({route, board, alight, ride, walkStart, walkEnd, walk,
+   boardStop: nearest(board), alightStop: nearest(alight),
+   minutes: Math.max(1, Math.round(walk / WALK + ride / RIDE)), down: pointAt(route.points, alight)});
+ }
+ return options.sort((a, b) => a.minutes - b.minutes || a.walk - b.walk);
+}
 function sortStops(stops, points) {
  return stops.map(s => ({s, at: along(s.point, points)})).sort((a, b) => a.at - b.at).map(x => x.s);
 }
-return {distance, toSegment, toRoute, along, length, near, validate, sortStops};
+return {distance, toSegment, toRoute, along, length, near, validate, sortStops, pointAt, slice, plan, rideMinutes, stopTimes, approach};
 })();
 if (typeof module !== 'undefined') module.exports = geo;

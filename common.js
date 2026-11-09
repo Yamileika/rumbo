@@ -29,6 +29,7 @@ const icons={
  upload:'<path d="M12 21V9m-5 5 5-5 5 5M5 3h14"/>',
  download:'<path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/>',
  close:'<path d="M6 6l12 12M18 6 6 18"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 21h4"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16Z"/>',
  stop:'<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/>'
 };
