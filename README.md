@@ -7,7 +7,7 @@ PWA en español para ver por dónde pasan las rutas de colectivas de Tulancingo 
 Con Node.js instalado:
 
 ```powershell
-node C:\PWA\rutas\server.js
+node C:\PWA\rumbo\server.js
 ```
 
 - Rumbo: http://localhost:8090/
@@ -26,6 +26,23 @@ Mapa a pantalla completa con un panel flotante (hoja inferior en el celular):
 - **Cerca de mí:** toca el mapa o usa tu ubicación y ve qué rutas pasan a 200, 400 u 800 m.
 - **Guardadas:** la estrella guarda rutas en este dispositivo.
 - Compartir la ruta como texto o como imagen PNG, vista satélite y widget de escritorio (en Acerca de).
+
+## Distintivos y notificaciones (avisos.js, avisos-sw.js)
+
+- **Avisos** (campana en la barra): el permiso de notificaciones solo se pide al tocarlo; luego muestra una notificación de prueba.
+- **Rutas actualizadas:** el service worker compara `rutas.json` con lo último que viste. Revisa al publicar desde el panel, cada 6 h como mínimo con la app instalada (sincronización periódica) y al recuperar la conexión (sincronización en segundo plano). Si Rumbo no está a la vista, pone en el icono el número de rutas nuevas, modificadas o retiradas y muestra una notificación con **Ver rutas / Más tarde** (si cambió una ruta guardada, lo dice y abre esa ruta). Con Rumbo a la vista solo recarga las rutas y avisa abajo.
+- **Aviso de bajada:** mientras está activo, el icono lleva un distintivo vacío; al llegar, notificación persistente con **Listo, ya bajé / Ver mapa**.
+- Al volver a Rumbo se borra el número del distintivo.
+
+### Mensajes push (push.js)
+
+- Al activar **Avisos**, la app se suscribe con la Push API (`pushManager.subscribe`, `userVisibleOnly: true`) usando la clave VAPID pública del servidor y le envía su suscripción.
+- `server.js` crea las claves VAPID la primera vez en `push-claves.json` y guarda las suscripciones en `push-suscripciones.json`. Ninguno de los dos se sirve por HTTP ni se sube a git.
+- El servidor manda un push **al publicar rutas** con cambios y desde **Enviar aviso** (campana del panel de administración). El cifrado (aes128gcm) y la firma VAPID están hechos con `node:crypto`, sin instalar la librería web-push.
+- En el service worker, el evento `push` muestra la notificación aunque Rumbo esté cerrada (si cambió una ruta guardada, lo dice) y suma al distintivo.
+- Edge entrega los push a través del servicio de notificaciones de Windows, así que el equipo necesita internet.
+
+Para probar: instala Rumbo, toca Avisos, minimiza la app y publica un cambio desde admin.html. En Edge DevTools → Application → Periodic background sync / Background sync puedes disparar la etiqueta `rumbo-rutas`.
 
 ## Panel de administración (admin.html)
 

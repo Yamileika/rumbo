@@ -47,8 +47,8 @@
       "update": 86400
     }
   ],
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#fdfcf9",
+  "theme_color": "#fdfcf9",
   "icons": [
     {
       "src": "icon-192.png",

@@ -31,6 +31,8 @@ const icons={
  close:'<path d="M6 6l12 12M18 6 6 18"/>',
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 21h4"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16Z"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+ next:'<path d="m9 18 6-6-6-6"/>',
  stop:'<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/>'
 };
 const icon=(name,cls='')=>'<svg class="i '+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';

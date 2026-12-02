@@ -155,6 +155,9 @@ $('#publish').onclick=async()=>{
   const res=await fetch('rutas.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:json});
   if(!res.ok)throw Error(await res.text());
   dirty=false;try{localStorage.removeItem(DRAFT);}catch{}status();
+  // El service worker compara con lo que ya se veía y pone distintivo/notificación si Rumbo no está a la vista.
+  // Si este dispositivo recibe mensajes push, el aviso llega desde el servidor; si no, se revisa aquí mismo.
+  navigator.serviceWorker?.getRegistration().then(async reg=>{if(reg?.active&&!await reg.pushManager?.getSubscription())reg.active.postMessage({type:'RUTAS_REVISAR'});}).catch(()=>{});
   toast('Publicadas '+ready.length+(ready.length===1?' ruta':' rutas')+'.'+(skipped?' '+skipped+' sin nombre o sin trazo quedaron fuera.':''));
  }catch{
   download(json);$('#publish').disabled=false;
@@ -178,3 +181,22 @@ addEventListener('beforeunload',e=>{if(dirty)e.preventDefault();});
  const all=routes.flatMap(r=>r.points);if(all.length)fit(all);
  if(location.protocol==='file:')toast('Abre el panel desde node server.js (http://localhost:8090/admin.html) para poder publicar.');
 })();
+
+// Enviar aviso: mensaje push a todos los dispositivos que activaron los avisos en Rumbo (ver push.js).
+$('#push-open').innerHTML=icon('bell');$('#push-close').innerHTML=icon('close');$('#push-send').innerHTML=icon('bell')+'Enviar aviso';
+$('#push-open').onclick=async()=>{
+ $('#push-info').textContent='Consultando dispositivos…';$('#push-dialog').showModal();$('#push-title').focus();
+ try{const {dispositivos}=await (await fetch('api/push/clave',{cache:'no-store'})).json();$('#push-info').textContent=dispositivos?'Llegará como notificación a '+dispositivos+(dispositivos===1?' dispositivo que activó':' dispositivos que activaron')+' los avisos en Rumbo, aunque la aplicación esté cerrada.':'Todavía ningún dispositivo activó los avisos. En Rumbo, toca la campana Avisos y acepta las notificaciones.';}
+ catch{$('#push-info').textContent='Abre el panel desde node server.js para enviar avisos.';}
+};
+$('#push-close').onclick=()=>$('#push-dialog').close();
+$('#push-form').onsubmit=async event=>{
+ event.preventDefault();$('#push-send').disabled=true;
+ try{
+  const res=await fetch('api/push/enviar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({titulo:$('#push-title').value,cuerpo:$('#push-body').value})});
+  const r=await res.json();if(!res.ok)throw Error(r.error);
+  toast(r.enviados?'Aviso enviado a '+r.enviados+(r.enviados===1?' dispositivo.':' dispositivos.')+(r.fallidos?' '+r.fallidos+' no lo recibieron.':''):r.fallidos?'No se pudo entregar el aviso. Revisa la ventana de node server.js para ver el motivo.':'No se envió: ningún dispositivo ha activado los avisos.');
+  if(r.enviados){$('#push-dialog').close();$('#push-form').reset();}
+ }catch(error){toast('No se pudo enviar el aviso. '+(error.message||''));}
+ finally{$('#push-send').disabled=false;}
+};

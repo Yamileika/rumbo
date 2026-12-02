@@ -11,7 +11,7 @@
  <div class="publish-bar" id="publish-bar"><span class="dot"></span><span id="publish-state">Cargando…</span><button id="publish" class="btn primary sm" type="button"></button></div>
 
  <div class="sheet-body" id="list-view">
-  <div class="list-actions"><button id="new-route" class="btn primary" type="button"></button><button id="import" class="btn" type="button" title="Importar rutas.json"></button><button id="export" class="btn" type="button" title="Descargar rutas.json"></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+  <div class="list-actions"><button id="new-route" class="btn primary" type="button"></button><button id="import" class="btn" type="button" title="Importar rutas.json"></button><button id="export" class="btn" type="button" title="Descargar rutas.json"></button><input id="import-file" type="file" accept=".json,application/json" hidden><button id="push-open" class="btn" type="button" title="Enviar aviso a los dispositivos" aria-label="Enviar aviso a los dispositivos"></button></div>
   <p class="pane-label" id="list-label"></p>
   <ul id="list" class="route-list"></ul>
   <div id="empty" class="empty" hidden></div>
@@ -55,6 +55,11 @@
 </aside>
 <div class="map-tools"><button id="layer" class="fab" type="button" aria-pressed="false" title="Vista satélite"></button><button id="fit" class="fab" type="button" title="Encuadrar la ruta"></button></div>
 <div id="busy" class="busy" hidden>Siguiendo calles…</div>
+<dialog id="push-dialog"><form id="push-form"><div class="dialog-head"><h2>Enviar aviso</h2><button class="icon-btn" id="push-close" type="button" aria-label="Cerrar"></button></div>
+ <p class="fine" id="push-info"></p>
+ <div class="form-grid"><label class="wide"><span>Título</span><input id="push-title" maxlength="80" required placeholder="Ej. Cierre en la calle 21 de Marzo"></label><label class="wide"><span>Mensaje</span><textarea id="push-body" maxlength="300" rows="3" required placeholder="Ej. Hoy la ruta 12 se desvía por Av. Juárez por obras."></textarea></label></div>
+ <p style="display:flex;justify-content:flex-end;margin:16px 0 0"><button type="submit" class="btn primary" id="push-send"></button></p>
+</form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="vendor/leaflet/leaflet.js"></script><script src="vendor/maplibre/maplibre-gl.js"></script><script src="vendor/maplibre/leaflet-maplibre-gl.js"></script><script src="geo.js"></script><script src="common.js"></script><script src="admin.js"></script>
 </body></html>

@@ -2,3 +2,6 @@ node_modules/
 coverage/
 artefactos/
 artefacto.zip
+# Mensajes push: la clave privada VAPID y las suscripciones no se suben al repositorio
+push-claves.json
+push-suscripciones.json
