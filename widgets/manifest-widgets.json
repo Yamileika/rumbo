@@ -1,0 +1,33 @@
+{
+  "widgets": [
+    {
+      "name": "Rumbo · Tu ruta de hoy",
+      "short_name": "Ruta Rumbo",
+      "description": "Consulta la ruta de colectiva seleccionada.",
+      "tag": "rumbo-ruta",
+      "template": "rumbo-template",
+      "ms_ac_template": "widgets/template.json",
+      "data": "widgets/data.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "widgets/screenshot.png",
+          "sizes": "600x400",
+          "type": "image/png",
+          "label": "Ruta de colectiva seleccionada en Rumbo",
+          "platform": "Windows"
+        }
+      ],
+      "auth": false,
+      "multiple": false,
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ],
+      "update": 86400
+    }
+  ]
+}
