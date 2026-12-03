@@ -65,3 +65,19 @@ No hay un listado público oficial de recorridos (la Dirección de Movilidad mun
 Mapa blanco vectorial de OpenFreeMap (estilo Positron, sin clave de API, con MapLibre GL en vendor/maplibre) y satélite de Esri. Se descartaron los servidores de OpenStreetMap (bloqueo por política de uso) y de CARTO (piden clave de API). Sin internet se ven las rutas pero no las calles.
 
 Pruebas: `node geo.test.js`
+
+## Publicar en Vercel
+
+La aplicación pública es estática y funciona en Vercel tal cual (con HTTPS, que necesitan la ubicación y las notificaciones en el celular).
+
+1. En vercel.com entra con GitHub → **Add New → Project** → importa el repositorio `rumbo`.
+2. **Framework Preset:** Other. No hay que poner comando de build: `vercel.json` ya lo indica.
+3. **Deploy.** Cada `git push` a la rama principal vuelve a publicar.
+
+`vercel.json` hace que `sw.js`, `rutas.json` y el manifiesto no se queden en caché, y `.vercelignore` deja fuera las claves y suscripciones push, `server.js` y `push.js`.
+
+Lo que **no** funciona en Vercel (porque `server.js` no corre ahí):
+
+- **Publicar** desde `admin.html`: en Vercel descarga `rutas.json`. Para actualizar rutas, usa el panel en tu computadora con `node server.js`, y luego `git add rutas.json`, `git commit` y `git push`.
+- **Mensajes push** (`api/push/...`) y **Enviar aviso**. El botón Avisos sigue funcionando para el aviso de bajada, la revisión de rutas en segundo plano y los distintivos.
+

@@ -1,0 +1,11 @@
+# Archivos que no se suben a Vercel (solo sirven en tu computadora con node server.js)
+push-claves.json
+push-suscripciones.json
+rutas.respaldo.json
+server.js
+push.js
+node_modules
+coverage
+artefactos
+artefacto.zip
+.github

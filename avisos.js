@@ -55,7 +55,10 @@
     if (!('PushManager' in window) || !notificacionesCompatibles || Notification.permission !== 'granted') return;
     const reg = await registro();
     try {
-      const {clave} = await (await fetch('api/push/clave', {cache: 'no-store'})).json();
+      // En un hosting estático (Vercel) no existe api/push: los avisos locales siguen funcionando sin push.
+      const respuesta = await fetch('api/push/clave', {cache: 'no-store'});
+      if (!respuesta.ok || !(respuesta.headers.get('content-type') || '').includes('json')) return;
+      const {clave} = await respuesta.json();
       let suscripcion = await reg.pushManager.getSubscription();
       // Si el servidor cambió de claves VAPID, la suscripción anterior ya no sirve.
       if (suscripcion && base64url(suscripcion.options.applicationServerKey) !== clave) {

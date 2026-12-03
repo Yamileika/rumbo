@@ -161,7 +161,7 @@ $('#publish').onclick=async()=>{
   toast('Publicadas '+ready.length+(ready.length===1?' ruta':' rutas')+'.'+(skipped?' '+skipped+' sin nombre o sin trazo quedaron fuera.':''));
  }catch{
   download(json);$('#publish').disabled=false;
-  toast('Este servidor no permite guardar. Se descargó rutas.json: cópialo a la carpeta rutas de la aplicación.');
+  toast('Aquí no se puede publicar (por ejemplo en Vercel). Se descargó rutas.json: cópialo a C:\\PWA\\rumbo y súbelo con git push.');
  }
 };
 $('#export').onclick=()=>{download(payload().json);toast('Se descargó rutas.json.');};
@@ -187,7 +187,7 @@ $('#push-open').innerHTML=icon('bell');$('#push-close').innerHTML=icon('close');
 $('#push-open').onclick=async()=>{
  $('#push-info').textContent='Consultando dispositivos…';$('#push-dialog').showModal();$('#push-title').focus();
  try{const {dispositivos}=await (await fetch('api/push/clave',{cache:'no-store'})).json();$('#push-info').textContent=dispositivos?'Llegará como notificación a '+dispositivos+(dispositivos===1?' dispositivo que activó':' dispositivos que activaron')+' los avisos en Rumbo, aunque la aplicación esté cerrada.':'Todavía ningún dispositivo activó los avisos. En Rumbo, toca la campana Avisos y acepta las notificaciones.';}
- catch{$('#push-info').textContent='Abre el panel desde node server.js para enviar avisos.';}
+ catch{$('#push-info').textContent='Los avisos push solo se envían desde el panel abierto con node server.js en tu computadora (no desde Vercel).';}
 };
 $('#push-close').onclick=()=>$('#push-dialog').close();
 $('#push-form').onsubmit=async event=>{
