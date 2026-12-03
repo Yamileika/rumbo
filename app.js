@@ -9,6 +9,8 @@ function persistSaved(){try{localStorage.setItem('rumbo-favorites',JSON.stringif
 
 $('#search-icon').outerHTML=icon('search');
 $('#about-close').innerHTML=icon('close');
+// El enlace al panel solo se muestra en la computadora (localhost); en línea el panel se abre escribiendo /admin.html.
+if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname))document.querySelector('a[href="admin.html"]')?.closest('p')?.remove();
 $('#layer').innerHTML=icon('layers')+'<span>Satélite</span>';$('#recenter').innerHTML=icon('locate');$('#locate').innerHTML=icon('locate')+'Usar mi ubicación';$('#recenter').title='Ver todas las rutas';$('#recenter').setAttribute('aria-label','Ver todas las rutas');
 
 const {map,toggleSatellite}=createMap('map');

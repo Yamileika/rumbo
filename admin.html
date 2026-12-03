@@ -55,6 +55,7 @@
 </aside>
 <div class="map-tools"><button id="layer" class="fab" type="button" aria-pressed="false" title="Vista satélite"></button><button id="fit" class="fab" type="button" title="Encuadrar la ruta"></button></div>
 <div id="busy" class="busy" hidden>Siguiendo calles…</div>
+<dialog id="clave-dialog"><form method="dialog"><div class="dialog-head"><h2>Publicar rutas</h2></div><p class="fine">Escribe la contraseña del panel. Las rutas se guardarán en GitHub y la aplicación se actualizará sola en un minuto.</p><p class="fine" id="clave-error" role="alert" hidden style="color:var(--danger)"></p><label class="wide" style="display:grid;gap:6px;margin:12px 0"><span>Contraseña</span><input id="clave-input" type="password" autocomplete="current-password" required></label><p style="display:flex;justify-content:flex-end;gap:8px;margin:16px 0 0"><button class="btn" value="cancel" formnovalidate>Cancelar</button><button class="btn primary" value="ok">Publicar</button></p></form></dialog>
 <dialog id="push-dialog"><form id="push-form"><div class="dialog-head"><h2>Enviar aviso</h2><button class="icon-btn" id="push-close" type="button" aria-label="Cerrar"></button></div>
  <p class="fine" id="push-info"></p>
  <div class="form-grid"><label class="wide"><span>Título</span><input id="push-title" maxlength="80" required placeholder="Ej. Cierre en la calle 21 de Marzo"></label><label class="wide"><span>Mensaje</span><textarea id="push-body" maxlength="300" rows="3" required placeholder="Ej. Hoy la ruta 12 se desvía por Av. Juárez por obras."></textarea></label></div>

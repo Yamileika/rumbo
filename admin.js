@@ -147,21 +147,57 @@ function payload(){
  return {ready,skipped:routes.length-ready.length,json:JSON.stringify({actualizado:new Date().toISOString(),rutas:ready.map(serialize)},null,1)};
 }
 function download(text){const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='rutas.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+// Publicar: en la computadora (node server.js) escribe rutas.json en la carpeta; en línea (Vercel) lo guarda
+// en GitHub mediante api/publicar.js, protegido con contraseña, y Vercel vuelve a desplegar la aplicación.
+const enLocal=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const CLAVE='rumbo-admin-clave';
+function pedirClave(error){
+ const d=$('#clave-dialog');$('#clave-error').textContent=error||'';$('#clave-error').hidden=!error;$('#clave-input').value='';
+ d.showModal();$('#clave-input').focus();
+ return new Promise(ok=>{d.onclose=()=>ok(d.returnValue==='ok'?$('#clave-input').value:null);});
+}
+async function publicarEnLinea(json){
+ let clave=null;try{clave=sessionStorage.getItem(CLAVE);}catch{}
+ for(let intento=0;intento<3;intento++){
+  if(!clave){clave=await pedirClave(intento?'Contraseña incorrecta. Intenta de nuevo.':'');if(clave===null)return null;}
+  const res=await fetch('api/publicar',{method:'POST',headers:{'Content-Type':'application/json','X-Rumbo-Clave':clave},body:json});
+  if(res.status===401){clave=null;try{sessionStorage.removeItem(CLAVE);}catch{}continue;}
+  const r=await res.json().catch(()=>({}));
+  if(!res.ok){const e=Error(r.error||'No se pudo publicar ('+res.status+').');e.status=res.status;throw e;}
+  try{sessionStorage.setItem(CLAVE,clave);}catch{}
+  return r;
+ }
+ throw Error('Contraseña incorrecta.');
+}
 $('#publish').onclick=async()=>{
  const {ready,skipped,json}=payload();
  if(!ready.length)return toast('No hay rutas con nombre y trazo para publicar.');
  $('#publish').disabled=true;
+ const resumen='Publicadas '+ready.length+(ready.length===1?' ruta':' rutas')+'.'+(skipped?' '+skipped+' sin nombre o sin trazo quedaron fuera.':'');
+ const listo=()=>{dirty=false;try{localStorage.removeItem(DRAFT);}catch{}status();};
+ if(!enLocal){
+  try{
+   const r=await publicarEnLinea(json);
+   if(!r){$('#publish').disabled=false;return;}
+   listo();toast(resumen+' Se guardaron en GitHub; la aplicación se actualiza en un minuto aproximadamente.');
+  }catch(error){
+   $('#publish').disabled=false;
+   if(error.status===404||error.status===503){download(json);toast((error.status===503?error.message+' ':'')+'Se descargó rutas.json: cópialo a C:\\PWA\\rumbo y súbelo con git push.');}
+   else toast('No se pudo publicar. '+error.message);
+  }
+  return;
+ }
  try{
   const res=await fetch('rutas.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:json});
   if(!res.ok)throw Error(await res.text());
-  dirty=false;try{localStorage.removeItem(DRAFT);}catch{}status();
+  listo();
   // El service worker compara con lo que ya se veía y pone distintivo/notificación si Rumbo no está a la vista.
   // Si este dispositivo recibe mensajes push, el aviso llega desde el servidor; si no, se revisa aquí mismo.
   navigator.serviceWorker?.getRegistration().then(async reg=>{if(reg?.active&&!await reg.pushManager?.getSubscription())reg.active.postMessage({type:'RUTAS_REVISAR'});}).catch(()=>{});
-  toast('Publicadas '+ready.length+(ready.length===1?' ruta':' rutas')+'.'+(skipped?' '+skipped+' sin nombre o sin trazo quedaron fuera.':''));
+  toast(resumen+' Para que se vean en internet, haz git push de rutas.json.');
  }catch{
   download(json);$('#publish').disabled=false;
-  toast('Aquí no se puede publicar (por ejemplo en Vercel). Se descargó rutas.json: cópialo a C:\\PWA\\rumbo y súbelo con git push.');
+  toast('Este servidor no permite guardar. Se descargó rutas.json: cópialo a C:\\PWA\\rumbo.');
  }
 };
 $('#export').onclick=()=>{download(payload().json);toast('Se descargó rutas.json.');};

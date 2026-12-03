@@ -76,8 +76,18 @@ La aplicación pública es estática y funciona en Vercel tal cual (con HTTPS, q
 
 `vercel.json` hace que `sw.js`, `rutas.json` y el manifiesto no se queden en caché, y `.vercelignore` deja fuera las claves y suscripciones push, `server.js` y `push.js`.
 
+### Publicar rutas desde el panel en línea
+
+`api/publicar.js` (función de Vercel) guarda `rutas.json` en GitHub; con eso Vercel vuelve a desplegar solo, en un minuto aproximadamente. El panel en línea está en `https://<tu-proyecto>.vercel.app/admin.html` (el enlace solo se muestra en la computadora) y pide contraseña al publicar.
+
+Configúralo una sola vez:
+
+1. **Token de GitHub:** github.com → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token. Repository access: **Only select repositories → rumbo**. Permissions → Repository permissions → **Contents: Read and write**. Copia el token (empieza con `github_pat_`).
+2. **Variables en Vercel:** tu proyecto → Settings → Environment Variables → agrega `GITHUB_TOKEN` (el token) y `ADMIN_PASSWORD` (la contraseña que quieras para el panel). Opcionales: `GITHUB_REPO` (por omisión `Yamileika/rumbo`) y `GITHUB_BRANCH` (por omisión `main`).
+3. **Redeploy** (Deployments → … → Redeploy) para que tome las variables.
+
+En tu computadora, con `node server.js`, Publicar sigue escribiendo `rutas.json` en la carpeta; ahí haz `git push` para que llegue a Vercel. Antes de editar en tu computadora haz `git pull`, porque lo publicado en línea queda como commit en GitHub.
+
 Lo que **no** funciona en Vercel (porque `server.js` no corre ahí):
 
-- **Publicar** desde `admin.html`: en Vercel descarga `rutas.json`. Para actualizar rutas, usa el panel en tu computadora con `node server.js`, y luego `git add rutas.json`, `git commit` y `git push`.
 - **Mensajes push** (`api/push/...`) y **Enviar aviso**. El botón Avisos sigue funcionando para el aviso de bajada, la revisión de rutas en segundo plano y los distintivos.
-
