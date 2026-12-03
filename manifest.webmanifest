@@ -3,10 +3,17 @@
   "name": "Rumbo · Colectivas de Tulancingo",
   "short_name": "Rumbo",
   "description": "Mira por dónde pasan las rutas de colectivas de Tulancingo, Hgo., encuentra las que pasan cerca y guarda las que usas.",
+  "dir": "ltr",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
+  "categories": [
+    "travel",
+    "navigation",
+    "utilities"
+  ],
   "share_target": {
     "action": "./index.html",
     "method": "GET",
@@ -81,5 +88,46 @@
   ],
   "display_override": [
     "window-controls-overlay"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "screenshots": [
+    {
+      "src": "screenshots/escritorio-inicio.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Rumbo en la computadora: mapa de Tulancingo con las rutas de colectivas y el panel ¿A dónde vas hoy?"
+    },
+    {
+      "src": "screenshots/escritorio-ruta.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Detalle de una ruta con su recorrido, distancia y tiempo de punta a punta"
+    },
+    {
+      "src": "screenshots/movil-inicio.png",
+      "sizes": "824x1830",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Rumbo en el celular: busca una ruta, colonia o calle"
+    },
+    {
+      "src": "screenshots/movil-ruta.png",
+      "sizes": "824x1830",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Recorrido de una colectiva en el mapa desde el celular"
+    }
   ]
 }
